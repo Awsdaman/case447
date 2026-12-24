@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>خط البلاغات</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%}body{background:radial-gradient(circle at 50% 20%,#4a1a26,#12070b 70%);display:grid;place-items:center;font-family:-apple-system,"SF Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;color:#fff}
+main{width:min(430px,100%);height:100%;max-height:880px;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:clamp(16px,6dvh,64px) 24px 16px;text-align:center}
+h1{font-family:inherit;font-weight:600;font-size:32px;margin:0}#st{margin:4px 0 0;opacity:.8;unicode-bidi:plaintext}
+#cap{flex:1;min-height:min(150px,20dvh);width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#cap p{margin:0;font-size:clamp(15px,2.5dvh,19px);line-height:1.65}#cap svg{width:210px;height:64px}
+#wv path{stroke:#ff8f86;stroke-width:4;stroke-linecap:round;fill:none}.on #wv path{animation:w .7s infinite alternate}.on #wv path:nth-child(2n){animation-duration:.45s}.on #wv path:nth-child(3n){animation-duration:.95s}@keyframes w{from{transform:scaleY(.25)}to{transform:scaleY(1)}}#wv path{transform:scaleY(.12);transform-origin:50% 32px}
+.pad{display:grid;direction:ltr;grid-template-columns:repeat(3,min(72px,10dvh));gap:min(11px,1.4dvh) 22px;justify-content:center;width:100%}.pad button{aspect-ratio:1;border:0;border-radius:50%;background:#ffffff24;font-size:27px;cursor:pointer;color:#fff}.pad button:active{background:#fff7}
+.go{width:min(76px,11dvh);height:min(76px,11dvh);border-radius:50%;border:0;background:#2fae60;cursor:pointer;padding:min(21px,3dvh);margin-top:min(18px,2dvh);flex:none}.go.end{background:#ff453a}.go.end svg{transform:rotate(135deg)}.go svg{display:block;fill:#fff}
+</style></head><body><main id="m"><h1>خط البلاغات</h1><p id="st" role="status">920 000 000</p>
+<div id="cap"><svg id="wv" viewBox="0 0 210 64" aria-hidden="true"></svg><p id="tx" aria-live="polite">عندك بلاغ جديد من شاهد.<br>ارفع الصوت، وشيل الجوال من الصامت.</p></div>
+<div class="pad" id="pad" hidden></div><button class="go" id="go" aria-label="اتصل"><svg viewBox="0 0 24 24"><path d="M6.600 10.800c1.400 2.800 3.800 5.100 6.600 6.600l2.200-2.200c.3-.3.7-.4 1-.2 1.100.4 2.300.6 3.600.6.600 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.3 0 .7-.2 1z"/></svg></button>
+</main>
+<script src="app.js"></script><script>{
+/* تسجيلات صوت الناس: أي اسم هنا يشتغل ملفه sounds/v-الاسم.mp3 بدل صوت الجهاز */
+const VOICES=['hello','before','after','again','help','zero','wrong'];
+const FILES=['bark1','bark2','bark3','bark4','bark5','door','clock'];
+/* وقت كل صوت: ٥ نباح، ٢ باب، ٣ ساعة */
+const SEQ=[[0,'bark1'],[.75,'bark2'],[1.9,'door'],[3.7,'clock'],[5.3,'bark3'],[6.4,'clock'],[8,'door'],[10,'bark4'],[10.75,'bark5'],[11.9,'clock']];
+let c,out,run=0,t0,iv,buf={},ar_v=null,want=null;const tx=t=>$('tx').innerHTML=t,talk=o=>$('m').classList.toggle('on',o);
+$('wv').innerHTML=Array.from({length:15},(_,i)=>{const h=10+((i*37)%22);return `<path d="M${14+i*13} ${32-h}V${32+h}"/>`}).join('');
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'*',0,'#'].map(k=>`<button data-k="${k}">${typeof k=='number'?ar(k):k}</button>`).join('');
+const get=async u=>{const r=await fetch(u);if(!r.ok||/text|html/.test(r.headers.get('content-type')||''))throw 0;return c.decodeAudioData(await r.arrayBuffer())};
+const load=()=>Promise.all([...FILES,...VOICES.map(v=>'v-'+v)].map(async k=>{try{buf[k]=await get(`sounds/${k}.mp3`)}catch(e){}}));
+const hit=(k,at)=>{const b=buf[k];if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=k[0]=='b'?.75:.95;s.connect(g).connect(out);s.start(at);return s};
+const tone=(f,at,d,v=.12)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.02);g.gain.setValueAtTime(v,at+d-.02);g.gain.linearRampToValueAtTime(0,at+d);o.connect(g).connect(c.destination);o.start(at);o.stop(at+d)};
+const hiss=()=>{const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),x=b.getChannelData(0);let l=0;for(let i=0;i<x.length;i++){l=l*.94+(Math.random()*2-1)*.06;x[i]=l*4+(Math.random()<.0002?Math.random()-.5:0)}const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;g.gain.value=.05;s.connect(g).connect(out);s.start();return s};
+const voices=()=>{try{const a=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));ar_v=a.find(v=>/SA/i.test(v.lang))||a[0]||null}catch(e){}};voices();try{speechSynthesis.onvoiceschanged=voices}catch(e){}
+const alive=k=>k==run;
+let vs=null;const say=(t,k,o={})=>new Promise(ok=>{if(!alive(k))return ok();tx(buf['v-'+o.id]?'':t);talk(1);if(buf['v-'+o.id]){vs=hit('v-'+o.id,c.currentTime+.05);vs.onended=()=>{vs=null;talk(0);setTimeout(ok,300)};return}const min=1200+t.length*62;let end=()=>{end=()=>{};talk(0);ok()};if(!ar_v){setTimeout(()=>end(),min);return}const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,' '));u.voice=ar_v;u.lang=ar_v.lang;u.rate=o.rate||1;u.pitch=o.pitch||1;u.volume=o.vol??1;u.onend=u.onerror=()=>setTimeout(()=>end(),250);speechSynthesis.speak(u);setTimeout(()=>end(),min*2.4+2500)});
+const press=k=>new Promise(ok=>{want=v=>{if(alive(k)){want=null;ok(v)}}});
+const hang=async(msg='انتهت المكالمة')=>{run++;want=null;clearInterval(iv);try{speechSynthesis.cancel()}catch(e){}try{vs&&vs.stop()}catch(e){}talk(0);$('pad').hidden=true;$('go').className='go';$('go').ariaLabel='اتصل';$('st').textContent=msg;if(c&&out){out.disconnect();out=null}};
+let heard=0;const report=async k=>{const first=!heard;const h=hiss(),o={rate:1.05,pitch:.8,vol:.9};
+if(first)await say('ألو؟ ألو؟ أحد يسمعني؟ ما أقدر أعلّي صوتي. أنا واقف برا البيت، ورا السور.<br>النور طفى فجأة، وسمعت صرخة وحدة. وبعدها، ولا شي.<br>اسمع معايا. لا تتكلم. بس عد.',k,{...o,id:'before'});
+if(!alive(k))return h.stop();heard=1;tx('');const s0=c.currentTime+.5;talk(1);SEQ.forEach(([t,n])=>hit(n,s0+t));await wait(14000);talk(0);if(!alive(k))return;if(!first){h.stop();return}
+await say('سمعت؟ كم مرة نبح الكلب؟ كم مرة سمعت الباب؟ وكم مرة اشتغلت الساعة؟<br>الكلب أول. بعدين الباب. بعدين الساعة. احفظها بهذا الترتيب.<br>لحظة. في أحد واقف وراي.',k,{...o,id:'after'});if(!alive(k))return;h.stop();tx('انقطع الخط');for(let i=0;i<4;i++)tone(425,c.currentTime+.1+i*.5,.25);await wait(2300)};
+const call=async()=>{const k=++run;c=c||new (self.AudioContext||webkitAudioContext)();await c.resume();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}voices();
+const hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),cp=c.createDynamicsCompressor();hp.type='highpass';hp.frequency.value=220;lp.type='lowpass';lp.frequency.value=4200;hp.connect(lp).connect(cp).connect(c.destination);out=hp;out.disconnect=()=>cp.disconnect();
+$('go').className='go end';$('go').ariaLabel='اقفل الخط';$('st').textContent='جاري الاتصال...';tx('');const ld=Object.keys(buf).length?null:load();for(let i=0;i<2;i++){if(!alive(k))return;tone(425,c.currentTime+.1,1.2);await wait(i?1900:3000)}await ld;if(!alive(k))return;
+t0=Date.now();const tick=()=>{const s=(Date.now()-t0)/1000|0;$('st').textContent=ar(String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};tick();iv=setInterval(tick,1000);$('pad').hidden=false;
+await say('أهلًا بك في خط البلاغات السري. ما حنسألك عن اسمك، ولا تسألنا عن اسمنا.<br>عندك بلاغ واحد جديد. عشان تسمعه، اضغط واحد.',k,{id:'hello'});
+while(alive(k)){const v=await press(k);if(!alive(k))return;if(v=='1'){await report(k);await say('انتهى البلاغ. عشان تسمعه مرة ثانية، اضغط واحد. لو تبغى مساعدة، اضغط اثنين. ولو عرفت الرقم، اكتبه في دفترك.',k,{id:'again'})}else if(v=='2')await say('عد كم مرة يطلع كل صوت، مو كم تكة في الساعة. وخلي كل واحد منكم يمسك صوت.',k,{id:'help'});else if(v=='0')await say('الموظف نايم. جرب بكرة.',k,{id:'zero'});else await say('اختيارك غلط. وإحنا سجلناه عليك.',k,{id:'wrong'})}};
+$('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=[1,2,3,4,5,6,7,8,9,'*',0,'#'].indexOf(isNaN(b.dataset.k)?b.dataset.k:+b.dataset.k);tone([697,770,852,941][i/3|0],c.currentTime,.14,.08);tone([1209,1336,1477][i%3],c.currentTime,.14,.08);want&&want(b.dataset.k)};
+$('go').onclick=()=>$('go').classList.contains('end')?hang().then(()=>tx('اتصل مرة ثانية لو تبغى تسمع البلاغ من جديد.')):call();
+}</script></body></html>
