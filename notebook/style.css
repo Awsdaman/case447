@@ -1,0 +1,20 @@
+@import url("https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap");
+:root{color-scheme:dark;--bg:#2a0d1d;--deep:#1a0611;--ink:#fff4e6;--soft:#e2c3c6;--red:#d92f3a;--sky:#7fd3ea;--paper:#fbeedb;--dark:#2a0d1d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,"Segoe UI",Tahoma,sans-serif;font-weight:400;line-height:1.25;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,60px)}h2{font-size:clamp(28px,3.8vw,40px)}h3{font-size:23px}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+.b{min-height:44px;padding:9px 18px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.b.alt{background:var(--paper);color:var(--dark)}.b.ink{background:var(--dark);color:#fff}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,textarea{min-height:44px;font-size:16px;padding:8px 12px;border:2px solid #8f5367;border-radius:8px;background:#fff;color:#2a0d1d;max-width:100%}
+.ck{min-height:0;width:20px;height:20px;vertical-align:middle}
+label{font-weight:600}[hidden]{display:none!important}.msg{font-weight:600;min-height:1.6em}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.cols ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cols li{background:#fff;color:#2a0d1d;padding:10px 12px;border-radius:8px}.cols li.no{background:#ecd8c6;color:#6b4451}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

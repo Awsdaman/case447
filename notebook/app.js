@@ -1,0 +1,8 @@
+const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), wait = t => new Promise(r => setTimeout(r, t));
+const norm = s => String(s ?? '').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toUpperCase().replace(/[^A-Z0-9\u0621-\u064A]/g, ''), ar = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+/* storage that survives a blocked localStorage */
+const mem = (() => { try { return parent.__m = parent.__m || {}; } catch (e) { return {}; } })();
+const store = { get(k) { try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) {} return mem[k] ?? null; }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+/* online copy: no home server */
+const api = async () => ({ status: 200 });
+let ac; const snd = k => { try { ac = ac || new (self.AudioContext || webkitAudioContext)(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime, c = { bell: ['sine', 880, 870, 1], bark: ['sawtooth', 420, 150, .2], knock: ['square', 130, 60, .12], tick: ['square', 300, 280, .05], hit: ['sawtooth', 90, 40, 1.6] }[k]; o.type = c[0]; o.frequency.setValueAtTime(c[1], t); o.frequency.exponentialRampToValueAtTime(c[2], t + c[3]); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + c[3]); o.connect(g).connect(ac.destination); o.start(); o.stop(t + c[3]); } catch (e) {} };
